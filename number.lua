@@ -1,11 +1,22 @@
 -- This Script is Part of the Prometheus Obfuscator by levno-710
 --
--- namegenerators/number.lua
+-- number.lua
 --
--- This Script provides a function for generation of simple up counting names but with hex numbers
+-- This Script contains the expression handler for the NumberExpression.
 
-local PREFIX = "_";
+local Ast = require("prometheus.ast");
 
-return function(id, _)
-	return PREFIX .. tostring(id);
-end
+return function(self, expression, funcDepth, numReturns)
+    local scope = self.activeBlock.scope;
+    local regs = {};
+    for i = 1, numReturns do
+        regs[i] = self:allocRegister();
+        if i == 1 then
+            self:addStatement(self:setRegister(scope, regs[i], Ast.NumberExpression(expression.value)), {regs[i]}, {}, false);
+        else
+            self:addStatement(self:setRegister(scope, regs[i], Ast.NilExpression()), {regs[i]}, {}, false);
+        end
+    end
+    return regs;
+end;
+
